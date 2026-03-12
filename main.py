@@ -54,7 +54,8 @@ class ReimbursementConfig:
     email: str
     tessera_n: str
     codice_fiscale: str
-    designato_quale: str
+    designato_quale_mb: str
+    designato_quale_rapp: str
     costo_km: Decimal
     data_stipula_contratto: str
     path_firma: str
@@ -99,6 +100,7 @@ def main() -> None:
         output_path=output_path,
         config=config,
         data=data,
+        reimbursement_code=reimbursement_type.code,
         token_amount=reimbursement_type.token_amount,
         amounts=amounts,
     )
@@ -214,6 +216,7 @@ def create_filled_pdf(
     output_path: Path,
     config: ReimbursementConfig,
     data: ReimbursementData,
+    reimbursement_code: str,
     token_amount: Decimal,
     amounts: dict[str, Decimal],
 ) -> None:
@@ -224,7 +227,7 @@ def create_filled_pdf(
     writer = PdfWriter()
 
     overlay_path = output_path.with_suffix(".overlay.pdf")
-    build_overlay_pdf(overlay_path, len(reader.pages), config, data, token_amount, amounts)
+    build_overlay_pdf(overlay_path, len(reader.pages), config, data, reimbursement_code, token_amount, amounts)
 
     overlay_reader = PdfReader(str(overlay_path))
     for index, page in enumerate(reader.pages):
@@ -245,6 +248,7 @@ def build_overlay_pdf(
     template_pages: int,
     config: ReimbursementConfig,
     data: ReimbursementData,
+    reimbursement_code: str,
     token_amount: Decimal,
     amounts: dict[str, Decimal],
 ) -> None:
@@ -268,7 +272,8 @@ def build_overlay_pdf(
     write_text(pdf, 390, 724, config.email)
     write_text(pdf, 172, 705, config.tessera_n)
     write_text(pdf, 275, 705, config.codice_fiscale)
-    write_text(pdf, 450, 705, config.designato_quale)
+    designato_quale = config.designato_quale_mb if reimbursement_code == "minibasket" else config.designato_quale_rapp
+    write_text(pdf, 450, 705, designato_quale)
 
     # PAGINA 1 - sezione dati evento
     write_text(pdf, 175, 687, data.manifestazione)
@@ -280,6 +285,7 @@ def build_overlay_pdf(
     # PAGINA 1 - sezione spese viaggio
     write_text(pdf, 195, 527, config.targa)
     write_optional_decimal(pdf, 278, 527, data.km_percorsi, decimals=0)
+    write_text(pdf, 345, 527, format_decimal(config.costo_km, decimals=2))
     if data.km_percorsi is not None:
         write_text(pdf, 496, 527, format_currency(amounts["importo_km"]))
     write_optional_currency(pdf, 400, 478, data.importo_autostradale)
@@ -432,7 +438,8 @@ def load_config(path: Path) -> ReimbursementConfig:
         email=raw.get("email", ""),
         tessera_n=raw.get("tessera_n", ""),
         codice_fiscale=raw.get("codice_fiscale", ""),
-        =raw.get("designato_quale", ""),
+        designato_quale_mb=raw.get("designato_quale_mb", raw.get("designato_quale", "")),
+        designato_quale_rapp=raw.get("designato_quale_rapp", raw.get("designato_quale", "")),
         costo_km=parse_decimal_or_default(raw.get("costo_km", ""), DEFAULT_EURO_PER_KM),
         data_stipula_contratto=raw.get("data_stipula_contratto", ""),
         path_firma=raw.get("path_firma", ""),
