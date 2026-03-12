@@ -262,7 +262,7 @@ def build_overlay_pdf(
     write_text(pdf, 194, 742, config.nato_prov)
     write_text(pdf, 286, 742, config.residente_a)
     write_text(pdf, 410, 742, config.via)
-    write_text(pdf, 160, 724, config.prov)
+    write_text(pdf, 165, 724, config.prov)
     write_text(pdf, 240, 724, config.tel)
     write_text(pdf, 390, 724, config.email)
     write_text(pdf, 172, 705, config.tessera_n)
@@ -296,11 +296,13 @@ def build_overlay_pdf(
         write_text(pdf, 66.9, 280.7, "X")
         write_text(pdf, 491.0, 280.7, format_currency(token_amount))
 
+    write_text(pdf, 491.0, 195, format_currency(token_amount))
+    
     # Il/La Sig./Sig.ra ...
     write_text(pdf, 148.0, 159.0, f"{config.cognome} {config.nome}".strip())
 
     # IBAN
-    write_text(pdf, 110.0, 78, config.iban)
+    write_text(pdf, 110.0, 83, config.iban)
 
     # Firma: più in alto e più a destra
     draw_signature_if_available(pdf, config.path_firma, x=415, y=110, width=120, height=32)
@@ -316,18 +318,18 @@ def build_overlay_pdf(
             write_text(pdf, 341.5, 756.0, config.codice_fiscale)
             write_text(pdf, 55.0, 742.7, "X")  # in proprio
             
-            data = datetime.strptime(config.nato_il, "%d-%m-%Y")
-            giorno = str(data.day)
-            mese = str(data.month)
-            anno = str(data.year)
+            birth_date = datetime.strptime(config.nato_il, "%d-%m-%Y")
+            giorno = str(birth_date.day)
+            mese = str(birth_date.month)
+            anno = str(birth_date.year)
             write_text(pdf, 109.0, 681.5, config.nato_a)
             write_text(pdf, 196.0, 681.5, config.nato_prov)
             write_text(pdf, 245.0, 681.5, giorno)
-            write_text(pdf, 255.0, 681.5, mese)
-            write_text(pdf, 275.0, 681.5, anno)
-            write_text(pdf, 374.0, 681.5, config.residente_a)
+            write_text(pdf, 265.0, 681.5, mese)
+            write_text(pdf, 285.0, 681.5, anno)
+            write_text(pdf, 380.0, 681.5, config.residente_a)
             write_text(pdf, 510.0, 681.5, config.cap)
-            write_text(pdf, 50.0, 663.1, config.prov)
+            write_text(pdf, 60.0, 663.1, config.prov)
             write_text(pdf, 180.0, 663.1, config.via)
             write_text(pdf, 365.0, 663.1, config.codice_fiscale)
 
@@ -342,7 +344,7 @@ def build_overlay_pdf(
             # Compensi percepiti
             if data.importo_lordo_periodo is not None:
                 write_text(pdf, 55.0, 348.6, "X")
-                write_text(pdf, 249, 320, format_currency(data.importo_lordo_periodo))
+                write_text(pdf, 310, 320, format_currency(data.importo_lordo_periodo))
             else:
                 write_text(pdf, 55.0, 376.6, "X")
 
