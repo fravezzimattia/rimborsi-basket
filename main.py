@@ -59,6 +59,7 @@ class ReimbursementConfig:
     data_stipula_contratto: str
     path_firma: str
     iban: str
+    targa: str
 
 
 REIMBURSEMENT_TYPES: dict[str, ReimbursementType] = {
@@ -277,6 +278,7 @@ def build_overlay_pdf(
     write_text(pdf, 405, 613, data.data_manifestazione)
 
     # PAGINA 1 - sezione spese viaggio
+    write_text(pdf, 195, 527, config.targa)
     write_optional_decimal(pdf, 278, 527, data.km_percorsi, decimals=0)
     if data.km_percorsi is not None:
         write_text(pdf, 496, 527, format_currency(amounts["importo_km"]))
@@ -313,7 +315,7 @@ def build_overlay_pdf(
 
         # Sezione autocertificazione compilata solo per CO.CO.CO.
         if data.collaboration_type == COLLABORATION_COCOCO:
-            write_text(pdf, 259.2, 776.2, config.comitato_regionale)
+            write_text(pdf, 359.2, 776.2, config.comitato_regionale)
             write_text(pdf, 129.1, 756.0, f"{config.cognome} {config.nome}".strip())
             write_text(pdf, 341.5, 756.0, config.codice_fiscale)
             write_text(pdf, 55.0, 742.7, "X")  # in proprio
@@ -430,11 +432,12 @@ def load_config(path: Path) -> ReimbursementConfig:
         email=raw.get("email", ""),
         tessera_n=raw.get("tessera_n", ""),
         codice_fiscale=raw.get("codice_fiscale", ""),
-        designato_quale=raw.get("designato_quale", ""),
+        =raw.get("designato_quale", ""),
         costo_km=parse_decimal_or_default(raw.get("costo_km", ""), DEFAULT_EURO_PER_KM),
         data_stipula_contratto=raw.get("data_stipula_contratto", ""),
         path_firma=raw.get("path_firma", ""),
         iban=raw.get("iban", raw.get("IBAN", "")),
+        targa=raw.get("targa", raw.get("TARGA", "")),
     )
 
 
